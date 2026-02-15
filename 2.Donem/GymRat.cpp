@@ -1,7 +1,7 @@
 #include <iostream>
 #include <fstream>
 #include <string>
-#include <iomanip> // Hizalama ve temiz çıktı için bu şart
+#include <iomanip>
 
 using namespace std;
 
@@ -17,71 +17,79 @@ public:
     Member(string n, int a, float h, float w, string g) 
         : name(n), age(a), height(h), weight(w), gender(g) {}
 
-    void DosyayaKaydet() {
-        ofstream dosya("gymuyeleri.txt", ios::app);
-        if (dosya.is_open()) {
-            dosya << name << " " << age << " " << height << " " << weight << " " << gender << endl;
-            dosya.close();
-            cout << "\n[!] Kayit basarili. Basmaya devam!\n";
+    void saveToFile() {
+        ofstream file("gym_members.txt", ios::app);
+        if (file.is_open()) {
+            file << name << " " << age << " " << height << " " << weight << " " << gender << endl;
+            file.close();
+            cout << "\n[SUCCESS] Member registered successfully. Keep grinding!\n";
+        } else {
+            cout << "\n[ERROR] Could not open file for writing!\n";
         }
     }
 
-    static void DosyayiOku() {
-        ifstream dosya("gymuyeleri.txt");
+    static void displayAll() {
+        ifstream file("gym_members.txt");
         string n, g;
         int a;
         float h, w;
 
-        if (!dosya.is_open()) {
-            cout << "\n[ERROR] Okunacak dosya bulunamadi.\n";
+        if (!file.is_open()) {
+            cout << "\n[SYSTEM] No records found. Start by adding a member.\n";
             return;
         }
 
-        // --- TABLO BASLIGI ---
-        cout << "\n" << string(60, '=') << endl;
-        cout << left << setw(15) << "ISIM" 
-             << setw(10) << "YAS" 
-             << setw(10) << "BOY" 
-             << setw(10) << "KILO" 
-             << setw(10) << "CINSIYET" << endl;
-        cout << string(60, '-') << endl;
+        // Table Header
+        cout << "\n" << string(65, '=') << endl;
+        cout << left << setw(15) << "NAME" 
+             << setw(10) << "AGE" 
+             << setw(10) << "HEIGHT" 
+             << setw(10) << "WEIGHT" 
+             << setw(10) << "GENDER" << endl;
+        cout << string(65, '-') << endl;
 
-        // --- VERILER ---
-        while (dosya >> n >> a >> h >> w >> g) {
+        // Data Rows
+        while (file >> n >> a >> h >> w >> g) {
             cout << left << setw(15) << n 
                  << setw(10) << a 
                  << setw(10) << h 
                  << setw(10) << w 
                  << setw(10) << g << endl;
         }
-        cout << string(60, '=') << "\n" << endl;
-        dosya.close();
+        cout << string(65, '=') << "\n" << endl;
+        file.close();
     }
 };
 
 int main() {
-    int secim;
+    int choice;
     do {
-        cout << "--- GYM MANAGEMENT SYSTEM ---\n";
-        cout << "1. Add New Member\n2. List All Members\n3. Exit\nSelection: ";
-        cin >> secim;
+        cout << "==== WELCOME TO GYM MANAGEMENT TERMINAL ====\n";
+        cout << "1. Register New Member\n2. View Member List\n3. Exit\n";
+        cout << "Selection: ";
+        cin >> choice;
 
-        if (secim == 1) {
+        if (choice == 1) {
             string n, g; int a; float h, w;
-            cout << "Name: "; cin >> n;
-            cout << "Age: "; cin >> a;
-            cout << "Height (cm): "; cin >> h;
-            cout << "Weight (kg): "; cin >> w;
-            cout << "Gender: "; cin >> g;
+            cout << "Enter Name: "; cin >> n;
+            cout << "Enter Age: "; cin >> a;
+            cout << "Enter Height (cm): "; cin >> h;
+            cout << "Enter Weight (kg): "; cin >> w;
+            cout << "Enter Gender: "; cin >> g;
 
-            Member* yeniUye = new Member(n, a, h, w, g);
-            yeniUye->DosyayaKaydet();
-            delete yeniUye; 
+            Member* newMember = new Member(n, a, h, w, g);
+            newMember->saveToFile();
+            delete newMember; 
         } 
-        else if (secim == 2) {
-            Member::DosyayiOku();
+        else if (choice == 2) {
+            Member::displayAll();
         }
-    } while (secim != 3);
+        else if (choice != 3) {
+            cout << "[!] Invalid selection. Try again.\n";
+        }
 
+    } while (choice != 3);
+
+    cout << "System shutting down... Don't skip leg day!\n";
     return 0;
 }
